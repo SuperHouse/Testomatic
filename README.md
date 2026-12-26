@@ -68,7 +68,7 @@ A reference design for the TPCB has been created as a starting point for making 
 
 ## I/O Modules
 
-Each block of 8 I/O pins is exposed on an I/O Module header, in 2mm pitch DIP format. This allows the use of different I/O modules to suit your needs. A generic I/O Module has been designed based on the AD5593R I2C I/O expander chip. Any pin on this module can be configured to be a digital input or output, analog input, or analog output.
+Each block of 8 I/O pins is exposed on an I/O Module header, in 2mm pitch DIP format. This allows the use of different I/O modules to suit your needs. A generic I/O Module has been designed based on the AD5593R I2C I/O expander chip. Any pin on this module can be configured to be a digital input or output, analog input, or analog output. The current chassis has 7 I/O Module positions (A-G). The TCA9548A multiplexer has 8 channels, so a future chassis design can have up to 8.
 
 Details of the module are available at [github.com/SuperHouse/IOMOD](https://github.com/SuperHouse/IOMOD)
 
