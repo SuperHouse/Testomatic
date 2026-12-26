@@ -41,7 +41,7 @@ A massive list of projects. No point reproducing it here!
  * [OK] Piezo beeper
  * [OK] TCA9548 I2C multiplexer
  * [OK] AD5593R I/O expander
- * CAT24C32 EEPROM (Test Module, on I2C bus 1)
+ * CAT24C32 EEPROM (Test Module, on I2C bus 0, header pins 27/28, address 0x51)
  * CAT24C32 EEPROM (HAT, on I2C bus 0)
 
 

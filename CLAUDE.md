@@ -29,7 +29,9 @@ Use those terms as defined there rather than looser language like "export."
   inside a Test Suite Package (see below), not as a stand-alone download — a future goal is
   Testomatic discovering and fetching Test Suite Definitions from a Register API instead.
 - **Test Suite Package** — a Test Suite Definition plus the additional artifacts it references
-  and needs to run (e.g. firmware binaries for `UPLOAD_FIRMWARE`). Register now delivers this as a
+  and needs to run (e.g. firmware binaries for an `UPLOAD_FIRMWARE_*` step — there are 4 tool-
+  specific types, `UPLOAD_FIRMWARE_AVRDUDE`/`_ESPTOOL`/`_OPENOCD`/`_STM32CUBEPROGRAMMER`, not one
+  generic type). Register now delivers this as a
   ZIP archive (filename pattern `{sku}-hw{hw_version}-test-suite-v{version}.zip`, its contents all
   inside one top-level folder of that same name, holding `test-suite-definition.json` plus any
   referenced files — so extracting it can never scatter loose files into whatever directory it
@@ -44,21 +46,28 @@ summaries here going stale:
 
 - **This repo (Testomatic)** — the physical chassis/PCB/Test Module hardware only. No code.
 - **`testomatic-runner`** (`~/Dropbox/src/testomatic-runner`) — the test-runner software: parses a
-  Test Suite Package and executes its Test Steps in order against real hardware. Formerly lived in
-  this repo's `Software/` directory; extracted into its own repo so it can depend on
-  `testomatic-io` as a normal sibling package.
+  Test Suite Package and executes its Test Steps in order against real hardware, including (as of
+  the `UPLOAD_FIRMWARE_*` split) shelling out to avrdude/esptool.py/OpenOCD/STM32CubeProgrammer for
+  firmware-upload steps — see that repo's `TEST_RUNNER_PLAN.md` for what's confirmed vs. still
+  unverified on real hardware. Formerly lived in this repo's `Software/` directory; extracted into
+  its own repo so it can depend on `testomatic-io` as a normal sibling package.
+- **`testomatic-ui`** (`~/Dropbox/src/testomatic-ui`) — the on-device Django web UI, one instance
+  per physical Testomatic tester. Imports `testomatic-runner` as an in-process library (not a
+  subprocess) to actually execute a downloaded Test Suite Package, and holds this device's own
+  `DeviceSettings` (firmware-upload tool executable paths — see that repo's `CLAUDE.md`) separately
+  from a Test Suite's own Register-defined config.
 - **`testomatic-io`** (`~/Dropbox/src/testomatic-io`) — the Python HAL that `testomatic-runner`
   drives the chassis through. Its `Chassis`/`TestModule` facade classes (`chassis.iomod`,
   `chassis.power`, `chassis.button`, `chassis.beeper`, etc.) map directly onto the GPIO/I2C wiring
   in this repo's `PinAllocation.md` — e.g. `chassis.power.rail_5v()` against `IO27`,
   `chassis.button` against `IO20`. It only imports on real Raspberry Pi hardware (Adafruit Blinka
   does platform detection at import time).
-- **Register** (`/Users/jon/Dropbox/src/register-macbook`, Django app under `pyproj/`) — the
+- **Register** (`/Users/jon/Dropbox/src/register`, Django app under `pyproj/`) — the
   central production/test database. Its `testing` app defines `TestSuite`/`TestStep`/
   `ManualCheck` models, staff-edited per PCB `Design`, and currently serves a Test Suite Package
   (a ZIP containing `test-suite-definition.json`) for download, in the format documented in
   `testomatic-runner`'s `test-suite-package.md` (that file, and the sample fixture
-  `aqs-hw41-test-suite-v1.zip`, both originate from Register's `docs/api/test-suite-export.md` and
+  `aqs-hw41-test-suite-v1.zip`, both originate from Register's `docs/api/test-suite-package.md` and
   `testing.views.test_suite_download`/`_serialize_test_suite` — keep that copy in sync if the
   format changes on the Register side). Register's `testing.TestStep.STEP_TYPE_CHOICES` is the
   authoritative list of step types; it currently has placeholder choice sets
@@ -78,7 +87,8 @@ plan, including what's done vs. still pending real-hardware verification, lives 
 Raspberry Pi GPIO assignments on the Testomatic main board — relevant when writing control code
 in the sibling `testomatic-runner`/`testomatic-io` repos:
 
-- I2C bus 0 (IO0/IO1): HAT EEPROM, on the Testomatic main board
+- I2C bus 0 (IO0/IO1, header pins 27/28): HAT EEPROM (0x50) on the Testomatic main board, and
+  Test Module EEPROM (0x51)
 - I2C bus 1 (IO2/IO3): general-purpose, for Test Module peripherals
 - SPI: CE0/CE1 = IO8/IO7, MISO/MOSI/SCK = IO9/IO10/IO11
 - IO18: tester reset (active low)

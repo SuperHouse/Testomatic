@@ -1,9 +1,9 @@
 Raspberry Pi Pins
 =================
 
-IO0: Raspberry Pi HAT EEPROM I2C SDA. EEPROM is on the Testomatic main board.
+IO0: Raspberry Pi HAT EEPROM I2C SDA (header pin 27). The HAT EEPROM (0x50) is on the Testomatic main board. The Test Module EEPROM (0x51) is on the same bus.
 
-IO1: Raspberry Pi HAT EEPROM I2C SCL. EEPROM is on the Testomatic main board.
+IO1: Raspberry Pi HAT EEPROM I2C SCL (header pin 28). The HAT EEPROM (0x50) is on the Testomatic main board. The Test Module EEPROM (0x51) is on the same bus.
 
 IO2: General purpose I2C SDA. Can be used for peripherals on the breakout.
 
